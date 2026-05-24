@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 
 type NavItem = {
     name: string;
@@ -65,6 +66,12 @@ export default function Header() {
                                 {item.name}
                             </button>
                         ))}
+                        <Link
+                            href="/blog"
+                            className="text-white hover:text-blue-300 px-3 py-2 rounded-md text-xl font-medium transition-colors"
+                        >
+                            Blog
+                        </Link>
                     </nav>
 
                     <div className="md:hidden">
@@ -114,6 +121,13 @@ export default function Header() {
                                 {item.name}
                             </button>
                         ))}
+                        <Link
+                            href="/blog"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="text-white hover:bg-blue-800 hover:text-white block px-3 py-2 rounded-md text-base font-medium w-full text-left transition-colors"
+                        >
+                            Blog
+                        </Link>
                     </div>
                 </div>
             )}
