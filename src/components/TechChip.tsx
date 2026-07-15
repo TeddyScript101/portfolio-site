@@ -1,3 +1,5 @@
+import Image from 'next/image';
+
 const si = (slug: string, color = 'c4b5fd') =>
     `https://cdn.simpleicons.org/${slug}/${color}`;
 const sk = (slug: string) =>
@@ -60,7 +62,7 @@ export function TechChip({ name, className }: { name: string; className?: string
     return (
         <span className={className ? `${base} ${className}` : `${base} bg-blue-900/50 text-blue-300 px-3 py-1 rounded-full text-xs font-medium`}>
             {iconSvg ?? (iconUrl
-                ? <img src={iconUrl} alt="" width={14} height={14} className="w-3.5 h-3.5 shrink-0" />
+                ? <Image src={iconUrl} alt="" width={14} height={14} unoptimized className="w-3.5 h-3.5 shrink-0" />
                 : null
             )}
             {name}

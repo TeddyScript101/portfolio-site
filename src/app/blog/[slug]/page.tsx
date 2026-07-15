@@ -1,26 +1,50 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { BlogPost } from '@/app/type/blogPost';
+import type { Metadata } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import MarkdownRenderer from '@/components/MarkdownRenderer';
-import { getBaseUrl } from '@/lib/baseUrl';
+import { getPostBySlug, getPublishedPosts } from '@/lib/queries';
+
+export const revalidate = 3600;
 
 function calcReadTime(content: string): number {
     const wordCount = content.trim().split(/\s+/).length;
     return Math.max(1, Math.ceil(wordCount / 200));
 }
 
-async function getPost(slug: string): Promise<BlogPost | null> {
-    const baseUrl = getBaseUrl();
+export async function generateStaticParams() {
+    const posts = await getPublishedPosts();
+    return posts.map((post) => ({ slug: post.slug }));
+}
 
-    try {
-        const res = await fetch(`${baseUrl}/api/blog/${slug}`, { cache: 'no-cache' });
-        if (!res.ok) return null;
-        return res.json();
-    } catch {
-        return null;
-    }
+export async function generateMetadata({
+    params,
+}: {
+    params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+    const { slug } = await params;
+    const post = await getPostBySlug(slug);
+
+    if (!post) return {};
+
+    return {
+        title: `${post.title} | Teddy Yee`,
+        description: post.excerpt,
+        openGraph: {
+            title: post.title,
+            description: post.excerpt,
+            type: 'article',
+            publishedTime: post.date,
+            tags: post.tags,
+            url: `/blog/${post.slug}`,
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: post.title,
+            description: post.excerpt,
+        },
+    };
 }
 
 export default async function BlogPostPage({
@@ -29,7 +53,7 @@ export default async function BlogPostPage({
     params: Promise<{ slug: string }>;
 }) {
     const { slug } = await params;
-    const post = await getPost(slug);
+    const post = await getPostBySlug(slug);
 
     if (!post) {
         notFound();

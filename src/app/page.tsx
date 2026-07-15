@@ -1,27 +1,18 @@
 import HomeClient from '@/components/HomeClient';
-import { cookies } from 'next/headers';
-import { getBaseUrl } from '@/lib/baseUrl';
+import { getProfile, getProjects } from '@/lib/queries';
+
+export const revalidate = 3600;
 
 export default async function Home() {
-  const baseUrl = getBaseUrl();
-
-  const cookieStore = await cookies();
-  const cookieHeader = cookieStore.getAll().map(c => `${c.name}=${c.value}`).join('; ');
-
-  const headers = { cookie: cookieHeader };
-
   try {
-    const [profileRes, projectsRes] = await Promise.all([
-      fetch(`${baseUrl}/api/profile`, { headers, cache: 'no-cache' }),
-      fetch(`${baseUrl}/api/projects`, { headers, cache: 'no-cache' }),
+    const [profileData, projects] = await Promise.all([
+      getProfile(),
+      getProjects(),
     ]);
 
-    if (!profileRes.ok) {
-      throw new Error(`Failed to fetch profile: ${profileRes.status} ${profileRes.statusText}`);
+    if (!profileData) {
+      throw new Error('Profile data not found');
     }
-
-    const profileData = await profileRes.json();
-    const projects = projectsRes.ok ? await projectsRes.json() : [];
 
     return <HomeClient profileData={profileData} projects={projects} />;
   } catch (error) {

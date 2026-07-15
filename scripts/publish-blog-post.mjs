@@ -6,15 +6,33 @@ import { MongoClient } from 'mongodb';
 import { readFileSync } from 'fs';
 
 const uri = process.env.MONGODB_URI
-    ?? readEnvFile();
+    ?? readEnvVar('MONGODB_URI');
+const revalidateSecret = process.env.REVALIDATE_SECRET
+    ?? readEnvVar('REVALIDATE_SECRET', { required: false });
+const siteUrl = process.env.SITE_URL ?? 'https://teddyyee.dev';
 
-function readEnvFile() {
+function readEnvVar(name, { required = true } = {}) {
     try {
         const raw = readFileSync(new URL('../.env', import.meta.url), 'utf8');
-        const match = raw.match(/^MONGODB_URI=(.+)$/m);
+        const match = raw.match(new RegExp(`^${name}=(.+)$`, 'm'));
         if (match) return match[1].trim();
     } catch { /* ignore */ }
-    throw new Error('MONGODB_URI not found. Set it as an env var or in .env');
+    if (required) throw new Error(`${name} not found. Set it as an env var or in .env`);
+    return undefined;
+}
+
+async function triggerRevalidate(path) {
+    if (!revalidateSecret) {
+        console.warn(`  ! REVALIDATE_SECRET not set, skipping revalidate for ${path}`);
+        return;
+    }
+    try {
+        const res = await fetch(`${siteUrl}/api/revalidate?secret=${revalidateSecret}&path=${encodeURIComponent(path)}`, { method: 'POST' });
+        if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+        console.log(`  → revalidated ${path}`);
+    } catch (err) {
+        console.warn(`  ! Failed to revalidate ${path}: ${err.message}`);
+    }
 }
 
 const jsonPath = process.argv[2];
@@ -54,6 +72,9 @@ try {
         console.log(`✓ Updated existing post: "${post.title}"`);
         console.log(`  → /blog/${post.slug}`);
     }
+
+    await triggerRevalidate('/blog');
+    await triggerRevalidate(`/blog/${post.slug}`);
 } finally {
     await client.close();
 }

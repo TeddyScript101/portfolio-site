@@ -1,20 +1,9 @@
-import { BlogPost } from '@/app/type/blogPost';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import BlogListClient from '@/components/BlogListClient';
-import { getBaseUrl } from '@/lib/baseUrl';
+import { getPublishedPosts } from '@/lib/queries';
 
-async function getPosts(): Promise<BlogPost[]> {
-    const baseUrl = getBaseUrl();
-
-    try {
-        const res = await fetch(`${baseUrl}/api/blog`, { cache: 'no-cache' });
-        if (!res.ok) return [];
-        return res.json();
-    } catch {
-        return [];
-    }
-}
+export const revalidate = 3600;
 
 export const metadata = {
     title: 'Blog | Teddy Yee',
@@ -22,7 +11,7 @@ export const metadata = {
 };
 
 export default async function BlogPage() {
-    const posts = await getPosts();
+    const posts = await getPublishedPosts();
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-[#081B29] via-[#0D2D4A] to-[#134074] flex flex-col">
