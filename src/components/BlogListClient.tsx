@@ -61,6 +61,7 @@ export default function BlogListClient({ initialPosts }: Props) {
 
     const [showSuggestions, setShowSuggestions] = useState(false);
     const [activeSuggestion, setActiveSuggestion] = useState(-1);
+    const [showAllTags, setShowAllTags] = useState(false);
 
     const searchWrapperRef = useRef<HTMLDivElement>(null);
     const listTopRef       = useRef<HTMLDivElement>(null);
@@ -117,12 +118,21 @@ export default function BlogListClient({ initialPosts }: Props) {
         listTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, [currentPage]);
 
-    // Tag chips and autocomplete always from full initialPosts
-    const allTags = useMemo(() => {
-        const set = new Set<string>();
-        initialPosts.forEach(p => p.tags.forEach(t => set.add(t)));
-        return Array.from(set).sort();
+    // Tag chips and autocomplete always from full initialPosts.
+    // Tags shared by 2+ posts show up front; one-off tags are still fully
+    // usable as filters, just tucked behind "Show all tags" so the default
+    // row doesn't turn into a wall where most chips filter down to 1 post.
+    const MIN_POSTS_PER_TAG_CHIP = 2;
+    const [primaryTags, overflowTags] = useMemo(() => {
+        const counts = new Map<string, number>();
+        initialPosts.forEach(p => p.tags.forEach(t => counts.set(t, (counts.get(t) ?? 0) + 1)));
+        const sorted = Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+        return [
+            sorted.filter(([, count]) => count >= MIN_POSTS_PER_TAG_CHIP).map(([tag]) => tag),
+            sorted.filter(([, count]) => count < MIN_POSTS_PER_TAG_CHIP).map(([tag]) => tag),
+        ];
     }, [initialPosts]);
+    const visibleTags = showAllTags ? [...primaryTags, ...overflowTags] : primaryTags;
 
     const suggestions = useMemo(() => {
         if (!query.trim()) return [];
@@ -256,7 +266,7 @@ export default function BlogListClient({ initialPosts }: Props) {
                     >
                         All
                     </button>
-                    {allTags.map(tag => (
+                    {visibleTags.map(tag => (
                         <button
                             key={tag}
                             onClick={() => toggleTag(tag)}
@@ -265,6 +275,14 @@ export default function BlogListClient({ initialPosts }: Props) {
                             {tag}
                         </button>
                     ))}
+                    {overflowTags.length > 0 && (
+                        <button
+                            onClick={() => setShowAllTags(v => !v)}
+                            className="px-3 py-1.5 rounded-full text-sm font-medium text-blue-400 hover:text-blue-300 transition-colors"
+                        >
+                            {showAllTags ? 'Show fewer tags' : `+${overflowTags.length} more`}
+                        </button>
+                    )}
                 </div>
 
                 <button

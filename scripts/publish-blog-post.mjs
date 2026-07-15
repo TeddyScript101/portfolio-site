@@ -9,7 +9,9 @@ const uri = process.env.MONGODB_URI
     ?? readEnvVar('MONGODB_URI');
 const revalidateSecret = process.env.REVALIDATE_SECRET
     ?? readEnvVar('REVALIDATE_SECRET', { required: false });
-const siteUrl = process.env.SITE_URL ?? 'https://teddyyee.dev';
+const siteUrl = process.env.SITE_URL
+    ?? readEnvVar('SITE_URL', { required: false })
+    ?? 'https://teddyyee.dev';
 
 function readEnvVar(name, { required = true } = {}) {
     try {
