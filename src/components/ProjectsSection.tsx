@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Project } from '@/app/type/project';
 import { TechChip } from '@/components/TechChip';
+import { trackEvent } from '@/lib/trackEvent';
 
 export default function ProjectsSection({ projects }: { projects: Project[] }) {
     return (
@@ -57,6 +58,7 @@ export default function ProjectsSection({ projects }: { projects: Project[] }) {
                                                 <li key={blog.slug}>
                                                     <Link
                                                         href={`/blog/${blog.slug}`}
+                                                        onClick={() => trackEvent('blog_click', blog.slug, 'project-related')}
                                                         className="text-blue-400 hover:text-blue-300 text-sm underline underline-offset-2 transition-colors"
                                                     >
                                                         {blog.title}
@@ -75,6 +77,7 @@ export default function ProjectsSection({ projects }: { projects: Project[] }) {
                                             href={demo.url}
                                             target="_blank"
                                             rel="noopener noreferrer"
+                                            onClick={() => trackEvent('project_click', project.slug, demo.label)}
                                             className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 hover:scale-105"
                                         >
                                             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -90,6 +93,7 @@ export default function ProjectsSection({ projects }: { projects: Project[] }) {
                                             href={project.githubUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
+                                            onClick={() => trackEvent('project_click', project.slug, 'GitHub')}
                                             className="inline-flex items-center gap-2 bg-blue-900/50 hover:bg-blue-900/80 border border-blue-400/40 hover:border-blue-400/70 text-blue-300 hover:text-blue-200 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 hover:scale-105"
                                         >
                                             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">

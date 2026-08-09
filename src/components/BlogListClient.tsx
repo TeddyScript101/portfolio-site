@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { BlogPost } from '@/app/type/blogPost';
+import { trackEvent } from '@/lib/trackEvent';
 
 type SortOrder = 'newest' | 'oldest';
 
@@ -322,7 +323,7 @@ export default function BlogListClient({ initialPosts }: Props) {
                     <div className="space-y-6">
                         {posts.map(post => (
                             <article key={post.slug} className="bg-blue-900/20 border border-blue-400/20 rounded-2xl p-6 hover:border-blue-400/50 hover:bg-blue-900/30 transition-all duration-300 group">
-                                <Link href={`/blog/${post.slug}`}>
+                                <Link href={`/blog/${post.slug}`} onClick={() => trackEvent('blog_click', post.slug, 'list')}>
                                     <div className="flex flex-wrap gap-2 mb-3">
                                         {post.tags.map(tag => (
                                             <span
