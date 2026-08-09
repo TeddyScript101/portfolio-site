@@ -14,6 +14,7 @@ import { Education, ProfileData, Skill, Social, WorkExp } from '@/app/type/profi
 import { Project } from '@/app/type/project';
 import Image from 'next/image';
 import Link from 'next/link';
+import { trackEvent } from '@/lib/trackEvent';
 
 
 
@@ -226,6 +227,7 @@ export default function HomeClient({ profileData, projects }: { profileData: Pro
                                     href={social.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
+                                    onClick={() => trackEvent('social_click', social.iconName, social.name)}
                                     className="flex flex-col items-center gap-2 text-gray-400 hover:text-blue-300 transition-colors group"
                                 >
                                     <span className="transition-transform duration-200 group-hover:scale-110">

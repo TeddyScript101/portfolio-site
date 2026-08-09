@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import clientPromise from '@/lib/mongo';
 
-const ALLOWED_TYPES = new Set(['project_click', 'blog_click']);
+const ALLOWED_TYPES = new Set(['project_click', 'blog_click', 'social_click', 'pageview']);
 
 export async function POST(request: Request) {
     try {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { TrackingOptOut } from "@/components/TrackingOptOut";
+import { PageviewTracker } from "@/components/PageviewTracker";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -60,6 +61,7 @@ export default function RootLayout({
       >
         {children}
         <TrackingOptOut />
+        <PageviewTracker />
       </body>
     </html>
   );

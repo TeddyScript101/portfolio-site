@@ -56,3 +56,95 @@ export const getPostBySlug = cache(async (slug: string): Promise<BlogPost | null
 
     return { ...post, _id: post._id.toString() } as unknown as BlogPost;
 });
+
+export type EventStat = { slug: string; label: string | null; count: number };
+export type DateRange = { from?: Date; to?: Date };
+
+function withDateRange(filter: Record<string, unknown>, range?: DateRange): Record<string, unknown> {
+    if (!range?.from && !range?.to) return filter;
+
+    const timestamp: Record<string, Date> = {};
+    if (range.from) timestamp.$gte = range.from;
+    if (range.to) timestamp.$lte = range.to;
+
+    return { ...filter, timestamp };
+}
+
+export async function getProjectClickStats(range?: DateRange): Promise<EventStat[]> {
+    const client = await clientPromise;
+    const db = client.db('portfolio-site');
+    const results = await db.collection('events').aggregate([
+        { $match: withDateRange({ type: 'project_click' }, range) },
+        { $group: { _id: { slug: '$slug', label: '$label' }, count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+    ]).toArray();
+
+    return results.map((r) => ({ slug: r._id.slug, label: r._id.label, count: r.count }));
+}
+
+export async function getBlogClickStats(range?: DateRange): Promise<EventStat[]> {
+    const client = await clientPromise;
+    const db = client.db('portfolio-site');
+    const results = await db.collection('events').aggregate([
+        { $match: withDateRange({ type: 'blog_click' }, range) },
+        { $group: { _id: '$slug', count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+    ]).toArray();
+
+    return results.map((r) => ({ slug: r._id, label: null, count: r.count }));
+}
+
+export async function getSocialClickStats(range?: DateRange): Promise<EventStat[]> {
+    const client = await clientPromise;
+    const db = client.db('portfolio-site');
+    const results = await db.collection('events').aggregate([
+        { $match: withDateRange({ type: 'social_click' }, range) },
+        { $group: { _id: { slug: '$slug', label: '$label' }, count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+    ]).toArray();
+
+    return results.map((r) => ({ slug: r._id.slug, label: r._id.label, count: r.count }));
+}
+
+export async function getTotalPageviews(range?: DateRange): Promise<number> {
+    const client = await clientPromise;
+    const db = client.db('portfolio-site');
+    return db.collection('events').countDocuments(withDateRange({ type: 'pageview' }, range));
+}
+
+export async function getPageviewStats(range?: DateRange): Promise<EventStat[]> {
+    const client = await clientPromise;
+    const db = client.db('portfolio-site');
+    const results = await db.collection('events').aggregate([
+        { $match: withDateRange({ type: 'pageview' }, range) },
+        { $group: { _id: '$slug', count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+    ]).toArray();
+
+    return results.map((r) => ({ slug: r._id, label: null, count: r.count }));
+}
+
+export type EventLogEntry = {
+    type: string;
+    slug: string;
+    label: string | null;
+    timestamp: Date;
+};
+
+export async function getRecentEvents(limit = 100, range?: DateRange): Promise<EventLogEntry[]> {
+    const client = await clientPromise;
+    const db = client.db('portfolio-site');
+    const results = await db
+        .collection('events')
+        .find(withDateRange({}, range))
+        .sort({ timestamp: -1 })
+        .limit(limit)
+        .toArray();
+
+    return results.map((r) => ({
+        type: r.type,
+        slug: r.slug,
+        label: r.label ?? null,
+        timestamp: r.timestamp,
+    }));
+}

@@ -1,6 +1,6 @@
 import { isAnalyticsOptedOut } from '@/lib/analyticsOptOut';
 
-export type EventType = 'project_click' | 'blog_click';
+export type EventType = 'project_click' | 'blog_click' | 'social_click' | 'pageview';
 
 export function trackEvent(type: EventType, slug: string, label?: string) {
     if (typeof window === 'undefined') return;
