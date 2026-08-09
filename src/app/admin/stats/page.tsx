@@ -31,6 +31,7 @@ function EventLogTable({ rows }: { rows: EventLogEntry[] }) {
                             {new Date(row.timestamp).toLocaleString('en-US', {
                                 dateStyle: 'medium',
                                 timeStyle: 'short',
+                                timeZone: 'Australia/Melbourne',
                             })}
                         </td>
                         <td className="py-2 pr-4 text-blue-400">{row.type}</td>
