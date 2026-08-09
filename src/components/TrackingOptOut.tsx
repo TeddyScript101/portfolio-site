@@ -10,6 +10,9 @@ export function TrackingOptOut() {
         if (params.get('notrack') === '1') {
             localStorage.setItem(ANALYTICS_OPTOUT_KEY, '1');
         }
+        if (params.get('forcetrack') === '1') {
+            localStorage.setItem('analytics_force_local', '1');
+        }
     }, []);
 
     return <Analytics beforeSend={(event) => (isAnalyticsOptedOut() ? null : event)} />;
